@@ -1,4 +1,4 @@
-ث<?php
+<?php
 
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
@@ -14,6 +14,8 @@ use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 // الصفحة الرئيسية والمقالات (عامة - للزوار)
+Route::view('/saved', 'saved')->name('saved');
+Route::post('/articles/{article}/feature', [ArticleController::class, 'feature'])->middleware('auth')->name('articles.feature');
 Route::get('/', [ArticleController::class, 'home'])->name('home');
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles.index');
 Route::get('/articles/{article}', [ArticleController::class, 'show'])->name('articles.show');
@@ -61,8 +63,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/articles/{article}/report', [ReportController::class, 'store'])->name('reports.store');
 
     // لوحة الإدارة
-    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::middleware(\App\Http\Middleware\EnsureUserIsAdmin::class)->prefix('admin')->name('admin.')->group(function () {
+        Route::view('/saved', 'saved')->name('saved');
+Route::post('/articles/{article}/feature', [ArticleController::class, 'feature'])->middleware('auth')->name('articles.feature');
+Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::post('/users/{user}/toggle-admin', [AdminController::class, 'toggleAdmin'])->name('users.toggle-admin');
         Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
 

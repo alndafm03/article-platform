@@ -12,12 +12,27 @@ class ArticleController extends Controller
     // الصفحة الرئيسية: أحدث المقالات
     public function home(): View
     {
-        $articles = Article::with('user')
-            ->withCount(['reactions', 'comments'])
-            ->latest()
-            ->paginate(6);
+        $lead = Article::with('user')->orderByDesc('featured_at')->latest()->orderByDesc('id')->first();
+        $articles = Article::with('user')->where('id', '!=', $lead?->id ?? 0)
+            ->latest()->orderByDesc('id')->limit(6)->get();
+        $archive = Article::with('user')->whereNotIn('id', $articles->pluck('id')->push($lead?->id ?? 0))
+            ->oldest()->limit(3)->get();
 
-        return view('home', compact('articles'));
+        return view('home', compact('lead', 'articles', 'archive'));
+    }
+
+    public function feature(Request $request, Article $article): RedirectResponse
+    {
+        abort_unless($request->user()->isAdmin(), 403);
+        if ($article->featured_at) {
+            $article->featured_at = null;
+        } else {
+            Article::whereNotNull('featured_at')->update(['featured_at' => null]);
+            $article->featured_at = now();
+        }
+        $article->save();
+
+        return back()->with('status', 'تم تحديث اختيار المحرّر.');
     }
 
     // /articles - جميع المقالات + بحث
@@ -25,14 +40,19 @@ class ArticleController extends Controller
     {
         $query = Article::with('user')->withCount(['reactions', 'comments']);
 
-        if ($search = $request->query('q')) {
+        $request->validate(['q' => 'nullable|string|max:255', 'section' => ['nullable', \Illuminate\Validation\Rule::in(Article::SECTIONS)]]);
+        if ($request->filled('section')) {
+            $query->where('section', $request->query('section'));
+        }
+        if ($request->filled('q') && ($search = $request->query('q')) !== null) {
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                     ->orWhere('content', 'like', "%{$search}%");
             });
         }
 
-        $articles = $query->latest()->paginate(9)->withQueryString();
+        $request->boolean('archive') ? $query->oldest() : $query->latest();
+        $articles = $query->paginate(9)->withQueryString();
 
         return view('articles.index', compact('articles'));
     }
@@ -42,7 +62,11 @@ class ArticleController extends Controller
         $article->load(['user', 'comments.user']);
         $article->loadCount('reactions');
 
-        return view('articles.show', compact('article'));
+        $related = Article::with('user')->whereKeyNot($article->id)
+            ->orderByRaw('CASE WHEN section = ? THEN 0 ELSE 1 END', [$article->section])
+            ->latest()->limit(2)->get();
+
+        return view('articles.show', compact('article', 'related'));
     }
 
     public function create(): View
@@ -53,6 +77,9 @@ class ArticleController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
+            'section' => ['nullable', \Illuminate\Validation\Rule::in(Article::SECTIONS)],
+            'cover' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(Article::COVERS))],
+            'intro' => ['nullable', 'string', 'max:500'],
             'title' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string', 'min:20'],
         ]);
@@ -75,6 +102,9 @@ class ArticleController extends Controller
         $this->authorizeOwner($article);
 
         $validated = $request->validate([
+            'section' => ['nullable', \Illuminate\Validation\Rule::in(Article::SECTIONS)],
+            'cover' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(Article::COVERS))],
+            'intro' => ['nullable', 'string', 'max:500'],
             'title' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string', 'min:20'],
         ]);

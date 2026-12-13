@@ -5,18 +5,19 @@
 @section('content')
     <h1 class="text-2xl font-black mb-6">كتابة مقال جديد</h1>
 
-    <form action="{{ route('articles.store') }}" method="POST" class="bg-surface border rounded-xl p-6 space-y-4">
+    <form action="{{ route('articles.store') }}" method="POST" class="surface border rounded-xl p-6 space-y-4">
         @csrf
         <div>
-            <label class="block text-sm font-bold mb-1">العنوان</label>
-            <input type="text" name="title" value="{{ old('title') }}" required
-                   class="w-full rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500">
+            <label for="title" class="block text-sm font-bold mb-1">العنوان</label>
+            <input id="title" type="text" name="title" value="{{ old('title') }}" required
+                   class="w-full rounded-lg   ">
         </div>
+        @include('articles.fields')
         <div>
-            <label class="block text-sm font-bold mb-1">المحتوى</label>
-            <textarea name="content" rows="12" required
-                      class="w-full rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500">{{ old('content') }}</textarea>
+            <label for="content" class="block text-sm font-bold mb-1">المحتوى</label>
+            <textarea id="content" name="content" rows="12" required
+                      class="w-full rounded-lg   ">{{ old('content') }}</textarea>
         </div>
-        <button class="bg-indigo-600 text-white px-6 py-2 rounded-full">نشر المقال</button>
+        <button class="primary  px-6 py-2 rounded-full">نشر المقال</button>
     </form>
 @endsection
