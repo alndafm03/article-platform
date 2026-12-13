@@ -7,19 +7,22 @@
         @if(request('q'))
             نتائج البحث عن: "{{ request('q') }}"
         @else
-            جميع المقالات
+            {{ request('section') ?: (request()->boolean('archive') ? 'من الأرشيف' : 'جميع المقالات') }}
         @endif
     </h1>
 
-    <div class="grid md:grid-cols-3 gap-5">
+    <div class="cards">
         @forelse ($articles as $article)
             <x-article-card :article="$article" />
         @empty
-            <p class="text-gray-500 col-span-3 text-center py-10">لا توجد نتائج.</p>
+            <p class="meta full text-center py-10">لم نجد مقالات بهذه الكلمات. جرّب كلمة أقصر.</p>
         @endforelse
     </div>
 
+    @if($articles->count() && !$articles->hasMorePages() && !request()->boolean('archive'))
+        <p class="mt-8 meta">وصلت إلى آخر المقالات. <a href="{{ route('articles.index',['archive'=>1]) }}">تصفّح الأرشيف</a></p>
+    @endif
     <div class="mt-8">
-        {{ $articles->links() }}
+        {{ $articles->links('components.pages') }}
     </div>
 @endsection
