@@ -19,8 +19,8 @@ PHP 8.2+, Laravel 12, Blade, CSS, JavaScript, Vite, SQLite or MySQL.
 For a fresh local installation:
 
 ```bash
-git clone https://github.com/alndafm03/article-platform.git
-cd article-platform
+git clone https://github.com/alndafm03/mihbar.git
+cd mihbar
 composer install
 cp .env.example .env
 php artisan key:generate
