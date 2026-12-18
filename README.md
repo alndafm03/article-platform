@@ -1,4 +1,49 @@
-# محبر
+# Mihbar — محبر
+
+An Arabic publishing and reading platform built with Laravel 12 and Blade, with a contemporary Arabic literary visual identity.
+
+## Features
+
+- Article creation, editing and reading.
+- Editorial categories, covers, introductions and featured articles.
+- User profiles, follows, comments and reactions.
+- Reporting and administrative moderation.
+- Browser-local saved articles.
+
+## Technology stack
+
+PHP 8.2+, Laravel 12, Blade, CSS, JavaScript, Vite, SQLite or MySQL.
+
+## Getting started
+
+For a fresh local installation:
+
+```bash
+git clone https://github.com/alndafm03/article-platform.git
+cd article-platform
+composer install
+cp .env.example .env
+php artisan key:generate
+php -r "if (!file_exists('database/database.sqlite')) touch('database/database.sqlite');"
+php artisan migrate
+php artisan serve
+```
+
+For frontend development, run `npm ci` and `npm run dev` (or `npm run build`).
+
+Optional demo data: `php artisan db:seed --class=MihbarDemoSeeder` on an empty local database only. Never use demo credentials in production.
+
+## Design and architecture
+
+- [Arabic visual identity guide](محبر.md)
+- Article and social workflows: `app/Http/Controllers/` and `app/Models/`
+- Blade templates: `resources/views/`
+- Styles and scripts: `resources/css/` and `resources/js/`
+- Brand assets: `public/mihbar/`
+
+Saved articles are currently browser-local and do not synchronize across devices. The previous documentation records local testing; this revision does not independently rerun it.
+
+## Detailed documentation (Arabic)
 
 مشروع Laravel 12 وBlade. استُكملت مجلدات bootstrap وconfig وstorage وملفات الدخول والاختبارات من هيكل Laravel 12.x الرسمي. راجع محبر.md لدليل الهوية. يتضمن public/mihbar الخطوط وتراخيصها والشعار وأغلفة القراءة والبطاقات والمشاركة. ملفات Vite المبنية مرفقة، ويعمل القالب أيضًا من ملفات CSS وJS الاحتياطية إذا غاب بيان البناء.
 
